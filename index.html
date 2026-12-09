@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuvabharathi V — Embedded Firmware Engineer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            obsidian: {
+              bg: '#06090f',
+              card: '#0c1118',
+              subtle: '#121a24',
+              border: '#1f2937'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+    html:not(.dark) {
+      color-scheme: light;
+    }
+
+    .micro-grid {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M0 24 H32 L44 36 H84'/%3E%3Cpath d='M120 84 H88 L76 72 H36'/%3E%3Cpath d='M24 0 V18 L36 30'/%3E%3Cpath d='M96 120 V96 L84 84'/%3E%3Ccircle cx='84' cy='36' r='2.5' fill='%2306090f' stroke='%2310b981' stroke-opacity='0.22'/%3E%3Ccircle cx='36' cy='72' r='2.5' fill='%2306090f' stroke='%2338bdf8' stroke-opacity='0.22'/%3E%3Ccircle cx='36' cy='30' r='2' fill='%2338bdf8' fill-opacity='0.14' stroke='none'/%3E%3Ccircle cx='84' cy='84' r='2' fill='%2310b981' fill-opacity='0.14' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 120px 120px;
+    }
+    html:not(.dark) .micro-grid {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%230284c7' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M0 24 H32 L44 36 H84'/%3E%3Cpath d='M120 84 H88 L76 72 H36'/%3E%3Cpath d='M24 0 V18 L36 30'/%3E%3Cpath d='M96 120 V96 L84 84'/%3E%3Ccircle cx='84' cy='36' r='2.5' fill='%23f8fafc' stroke='%23059669' stroke-opacity='0.28'/%3E%3Ccircle cx='36' cy='72' r='2.5' fill='%23f8fafc' stroke='%230284c7' stroke-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 120px 120px;
+    }
+
+    .hero-glow {
+      background: radial-gradient(55% 50% at 78% 18%, rgba(56, 189, 248, 0.13), transparent 72%),
+                  radial-gradient(45% 45% at 15% 85%, rgba(16, 185, 129, 0.11), transparent 70%);
+    }
+    html:not(.dark) .hero-glow {
+      background: radial-gradient(55% 50% at 78% 18%, rgba(29, 78, 216, 0.07), transparent 72%),
+                  radial-gradient(45% 45% at 15% 85%, rgba(16, 185, 129, 0.07), transparent 70%);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #09090b !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-bg dark:text-slate-100 font-sans antialiased selection:bg-sky-500/25 selection:text-sky-200 overflow-x-hidden">
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div class="flex items-center gap-2.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 px-4 py-2.5 text-xs font-medium shadow-2xl border border-slate-700/50 dark:border-slate-300">
+      <i data-lucide="check" class="w-3.5 h-3.5 text-sky-400 dark:text-sky-600 shrink-0"></i>
+      <span id="toast-message">Copied to clipboard</span>
+    </div>
+  </div>
+
+  <!-- Minimalist Sticky Header -->
+  <header class="no-print sticky top-0 z-40 backdrop-blur-xl bg-white/80 dark:bg-obsidian-bg/80 border-b border-slate-200/80 dark:border-obsidian-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-950 flex items-center justify-center font-mono font-bold text-xs tracking-tighter group-hover:scale-105 transition-transform">YV</span>
+        <span class="font-semibold text-sm sm:text-base tracking-tight">Yuvabharathi V</span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-sm text-slate-600 dark:text-slate-400">
+        <a href="#skills" class="px-3 py-1.5 rounded-lg hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-subtle transition-colors">Skills</a>
+        <a href="#experience" class="px-3 py-1.5 rounded-lg hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-subtle transition-colors">Experience</a>
+        <a href="#projects" class="px-3 py-1.5 rounded-lg hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-subtle transition-colors">Projects</a>
+        <a href="#education" class="px-3 py-1.5 rounded-lg hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-subtle transition-colors">Education</a>
+        <a href="#contact" class="px-3 py-1.5 rounded-lg hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-obsidian-subtle transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" type="button" aria-label="Toggle dark and light mode" class="p-2 rounded-lg border border-slate-200 dark:border-obsidian-border bg-white dark:bg-obsidian-card text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600 transition-colors">
+          <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+        <button id="print-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-obsidian-border bg-white dark:bg-obsidian-card hover:border-slate-400 dark:hover:border-slate-600 transition-colors">
+          <i data-lucide="printer" class="w-3.5 h-3.5 text-sky-500"></i>
+          Print
+        </button>
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
+          Contact
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden p-2 rounded-lg border border-slate-200 dark:border-obsidian-border text-slate-700 dark:text-slate-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-obsidian-border bg-white dark:bg-obsidian-card px-4 py-3 space-y-1">
+      <a href="#skills" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-obsidian-subtle">Skills</a>
+      <a href="#experience" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-obsidian-subtle">Experience</a>
+      <a href="#projects" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-obsidian-subtle">Projects</a>
+      <a href="#education" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-obsidian-subtle">Education</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-100 dark:hover:bg-obsidian-subtle">Contact</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section (Modern Silicon / Minimalist Hardware Instrument Aesthetic) -->
+    <section class="relative micro-grid border-b border-slate-200/80 dark:border-obsidian-border overflow-hidden">
+      <div class="absolute inset-0 hero-glow pointer-events-none"></div>
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white dark:bg-obsidian-card text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-obsidian-border shadow-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>Embedded Firmware &amp; IoT Engineer · Chennai, India</span>
+            </div>
+
+            <div class="space-y-3">
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06] text-slate-950 dark:text-white">
+                Yuvabharathi V
+              </h1>
+              <p class="text-lg sm:text-xl font-medium text-sky-600 dark:text-sky-400">
+                Production Firmware · Real-Time Systems · Connected Hardware
+              </p>
+            </div>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+              I engineer reliable Embedded C/C++ firmware for connected electronics and instrumentation. My work spans ESP32/FreeRTOS multitasking, industrial field protocols, resilient cellular telemetry, and hands-on hardware bring-up.
+            </p>
+
+            <!-- Clean CTA Row (LinkedIn + Gmail) -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="https://www.linkedin.com/in/yuvabharathi-embedded-engineer/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 dark:bg-sky-500 hover:bg-blue-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 transition-colors shadow-sm">
+                <i data-lucide="linkedin" class="w-4 h-4"></i>
+                LinkedIn
+              </a>
+              <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=vyuvabharathi@gmail.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-obsidian-card border border-slate-300 dark:border-obsidian-border hover:border-sky-500/60 text-slate-800 dark:text-slate-200 transition-colors">
+                <i data-lucide="mail" class="w-4 h-4 text-sky-500"></i>
+                vyuvabharathi@gmail.com
+              </a>
+            </div>
+
+            <!-- Minimalist Spec Strip -->
+            <div class="grid grid-cols-3 gap-4 pt-5 border-t border-slate-200/80 dark:border-obsidian-border max-w-lg">
+              <div>
+                <div class="text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">1.5+ yrs</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Embedded Firmware</div>
+              </div>
+              <div>
+                <div class="text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">ESP32</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">FreeRTOS · ESP-IDF</div>
+              </div>
+              <div>
+                <div class="text-lg sm:text-xl font-bold tracking-tight text-slate-950 dark:text-white">M.Sc. E&amp;I</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Instrumentation</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sleek Circuit Architecture Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl overflow-hidden bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border shadow-xl shadow-black/5 dark:shadow-black/40">
+              <!-- Clean Circuit Visual Header -->
+              <div class="relative px-5 pt-5 pb-4 bg-slate-900 dark:bg-[#05080d] border-b border-slate-200 dark:border-obsidian-border">
+                <svg viewBox="0 0 360 148" class="w-full h-36 block" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="chipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#111927"/>
+                      <stop offset="100%" stop-color="#080c12"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Routed PCB Traces -->
+                  <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <!-- Top-Left: Controllers -->
+                    <path id="trace-mcu" d="M134 52 H96 L78 34 H32" stroke="#38bdf8" stroke-opacity="0.95"/>
+                    <circle cx="32" cy="34" r="3.5" fill="#05080d" stroke="#38bdf8" stroke-width="1.6"/>
+                    <!-- Top-Right: Field Buses -->
+                    <path id="trace-bus" d="M226 52 H264 L282 34 H328" stroke="#38bdf8" stroke-opacity="0.35"/>
+                    <circle cx="328" cy="34" r="3.5" fill="#05080d" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.6"/>
+                    <!-- Bottom-Left: Telemetry -->
+                    <path id="trace-rf" d="M134 96 H96 L78 114 H32" stroke="#10b981" stroke-opacity="0.35"/>
+                    <circle cx="32" cy="114" r="3.5" fill="#05080d" stroke="#10b981" stroke-opacity="0.6" stroke-width="1.6"/>
+                    <!-- Bottom-Right: Reliability -->
+                    <path id="trace-rel" d="M226 96 H264 L282 114 H328" stroke="#10b981" stroke-opacity="0.35"/>
+                    <circle cx="328" cy="114" r="3.5" fill="#05080d" stroke="#10b981" stroke-opacity="0.6" stroke-width="1.6"/>
+                    <!-- Auxiliary subtle background traces -->
+                    <path d="M134 74 H56" stroke="#38bdf8" stroke-opacity="0.16"/>
+                    <path d="M226 74 H304" stroke="#10b981" stroke-opacity="0.16"/>
+                    <path d="M180 34 V12" stroke="#38bdf8" stroke-opacity="0.2"/>
+                    <path d="M180 114 V136" stroke="#10b981" stroke-opacity="0.2"/>
+                  </g>
+
+                  <!-- QFN Chip Pins -->
+                  <g stroke="#64748b" stroke-width="2" stroke-linecap="round">
+                    <line x1="152" y1="30" x2="152" y2="36"/><line x1="166" y1="30" x2="166" y2="36"/><line x1="180" y1="30" x2="180" y2="36"/><line x1="194" y1="30" x2="194" y2="36"/><line x1="208" y1="30" x2="208" y2="36"/>
+                    <line x1="152" y1="112" x2="152" y2="118"/><line x1="166" y1="112" x2="166" y2="118"/><line x1="180" y1="112" x2="180" y2="118"/><line x1="194" y1="112" x2="194" y2="118"/><line x1="208" y1="112" x2="208" y2="118"/>
+                    <line x1="130" y1="52" x2="136" y2="52"/><line x1="130" y1="66" x2="136" y2="66"/><line x1="130" y1="80" x2="136" y2="80"/><line x1="130" y1="96" x2="136" y2="96"/>
+                    <line x1="224" y1="52" x2="230" y2="52"/><line x1="224" y1="66" x2="230" y2="66"/><line x1="224" y1="80" x2="230" y2="80"/><line x1="224" y1="96" x2="230" y2="96"/>
+                  </g>
+
+                  <!-- Central MCU Package -->
+                  <rect x="136" y="36" width="88" height="76" rx="10" fill="url(#chipGrad)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+                  <circle cx="147" cy="47" r="2.2" fill="#10b981"/>
+                  <text x="180" y="71" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">ESP32</text>
+                  <text x="180" y="88" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="9">RTOS · C/C++</text>
+
+                  <!-- Node Labels -->
+                  <text x="32" y="23" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">MCU</text>
+                  <text x="328" y="23" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">BUS</text>
+                  <text x="32" y="131" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">RF</text>
+                  <text x="328" y="131" text-anchor="end" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="9">SYS</text>
+                </svg>
+              </div>
+
+              <!-- Interactive Hardware Subsystem Nodes -->
+              <div class="p-5 grid grid-cols-2 gap-3 text-xs">
+                <button type="button" data-circuit-node="mcu" class="circuit-node-btn text-left p-3 rounded-xl bg-sky-500/10 border border-sky-500/50 transition-colors">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-1">Controllers</div>
+                  <div class="font-semibold text-slate-900 dark:text-slate-100">ESP32 · ESP32-S3 · Teensy</div>
+                </button>
+                <button type="button" data-circuit-node="bus" class="circuit-node-btn text-left p-3 rounded-xl bg-slate-50 dark:bg-obsidian-subtle/70 border border-slate-200/80 dark:border-obsidian-border hover:border-sky-500/50 transition-colors">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Field Buses</div>
+                  <div class="font-semibold text-slate-900 dark:text-slate-100">Modbus RTU · RS-485 · SPI</div>
+                </button>
+                <button type="button" data-circuit-node="rf" class="circuit-node-btn text-left p-3 rounded-xl bg-slate-50 dark:bg-obsidian-subtle/70 border border-slate-200/80 dark:border-obsidian-border hover:border-emerald-500/50 transition-colors">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Telemetry</div>
+                  <div class="font-semibold text-slate-900 dark:text-slate-100">4G/LTE · LoRa · Wi-Fi · GNSS</div>
+                </button>
+                <button type="button" data-circuit-node="rel" class="circuit-node-btn text-left p-3 rounded-xl bg-slate-50 dark:bg-obsidian-subtle/70 border border-slate-200/80 dark:border-obsidian-border hover:border-emerald-500/50 transition-colors">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-1">Reliability</div>
+                  <div class="font-semibold text-slate-900 dark:text-slate-100">Watchdog · OTA · FAT32 SD</div>
+                </button>
+              </div>
+            </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical Skills Section -->
+    <section id="skills" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-medium">Capabilities</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Skills &amp; Engineering Stack</h2>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="skill-search"
+            type="text"
+            placeholder="Search stack (e.g. Modbus, OTA, HMI)..."
+            aria-label="Filter technical skills"
+            class="w-full pl-10 pr-3.5 py-2 text-sm rounded-xl bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border focus:outline-none focus:border-sky-500 transition-colors"
+          />
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div id="skill-filters" class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Skill categories"></div>
+
+      <!-- Dynamic Skills Grid -->
+      <div id="skills-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <p id="skills-empty" class="hidden text-center text-sm text-slate-500 dark:text-slate-400 py-8">No matching skills found. Try clearing the search filter.</p>
+    </section>
+
+    <!-- LinkedIn-Style Grouped Experience Section -->
+    <section id="experience" class="bg-slate-100/60 dark:bg-obsidian-card/40 border-y border-slate-200/80 dark:border-obsidian-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-medium">Experience</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Career Timeline</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="exp-filter-bar">
+            <button type="button" data-exp-filter="all" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 transition-colors">All</button>
+            <button type="button" data-exp-filter="firmware" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border text-slate-600 dark:text-slate-300 hover:border-sky-500/50 transition-colors">Firmware &amp; RTOS</button>
+            <button type="button" data-exp-filter="connectivity" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border text-slate-600 dark:text-slate-300 hover:border-sky-500/50 transition-colors">Connectivity &amp; OTA</button>
+            <button type="button" data-exp-filter="hmi" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border text-slate-600 dark:text-slate-300 hover:border-sky-500/50 transition-colors">HMI &amp; Hardware</button>
+          </div>
+        </div>
+
+        <div id="experience-list"></div>
+      </div>
+    </section>
+
+    <!-- Selected Engineering Work Section -->
+    <section id="projects" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="mb-10">
+        <span class="font-mono text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-medium">Selected Work</span>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Featured Engineering Projects</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1.5">Firmware architectures designed for deterministic sensor acquisition, resilient telemetry, and field maintainability.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Project 1 -->
+        <article class="rounded-2xl p-6 sm:p-7 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border flex flex-col hover:border-sky-500/50 transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400">
+              <i data-lucide="wind" class="w-5 h-5"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-obsidian-subtle border border-slate-200 dark:border-obsidian-border font-mono text-[11px] text-slate-600 dark:text-slate-300">ESP32-S3 · Cellular IoT</span>
+          </div>
+
+          <h3 class="text-xl font-bold tracking-tight">Connected Air Quality Monitoring Platform</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Designed firmware for a multi-sensor environmental and GNSS monitoring controller engineered to stay resilient during intermittent cellular coverage.
+          </p>
+
+          <ul class="mt-4 space-y-2.5 text-sm text-slate-600 dark:text-slate-300 flex-1">
+            <li class="flex gap-2.5"><span class="text-sky-500 mt-1 shrink-0">&bull;</span><span>Unified particulate, gas, climate, pressure, and GNSS sensor streams into synchronized periodic records across I2C, UART, SPI, and RS-485.</span></li>
+            <li class="flex gap-2.5"><span class="text-sky-500 mt-1 shrink-0">&bull;</span><span>Built an offline-safe FAT32 SD buffering layer that queues readings locally and automatically backfills cloud and FTP endpoints on reconnect.</span></li>
+            <li class="flex gap-2.5"><span class="text-sky-500 mt-1 shrink-0">&bull;</span><span>Created an embedded Wi-Fi Access Point portal for live diagnostics, APN/network setup, and direct CSV/ZIP or USB field data export.</span></li>
+          </ul>
+
+          <div class="flex flex-wrap gap-1.5 mt-5">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">ESP32-S3</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">SIMCom 4G/LTE</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">Wi-Fi AP</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">GNSS</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">FAT32 SD</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">FTP / HTTPS</span>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-200/80 dark:border-obsidian-border flex items-center justify-between gap-3">
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Offline-Safe Telemetry</span>
+            <button type="button" data-open-modal="aqi" class="open-arch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              View Architecture
+            </button>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article class="rounded-2xl p-6 sm:p-7 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border flex flex-col hover:border-sky-500/50 transition-colors">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-obsidian-subtle border border-slate-200 dark:border-obsidian-border font-mono text-[11px] text-slate-600 dark:text-slate-300">ESP32 · FreeRTOS · ESP-IDF</span>
+          </div>
+
+          <h3 class="text-xl font-bold tracking-tight">Industrial Multi-Protocol IoT Gateway Firmware</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+            Architected modular RTOS firmware for a continuous-duty data logger bridging industrial field buses, analog inputs, and remote cloud APIs.
+          </p>
+
+          <ul class="mt-4 space-y-2.5 text-sm text-slate-600 dark:text-slate-300 flex-1">
+            <li class="flex gap-2.5"><span class="text-emerald-500 mt-1 shrink-0">&bull;</span><span>Separated sensor polling, local SD persistence, and network uplinks into isolated FreeRTOS tasks with watchdog fault recovery.</span></li>
+            <li class="flex gap-2.5"><span class="text-emerald-500 mt-1 shrink-0">&bull;</span><span>Implemented a Modbus RTU master over RS-485 alongside SPI ADC acquisition to read multiple field instruments reliably.</span></li>
+            <li class="flex gap-2.5"><span class="text-emerald-500 mt-1 shrink-0">&bull;</span><span>Enabled remote OTA firmware rollouts over GSM and LoRa links, paired with retry-based REST uploads and local HMI readouts.</span></li>
+          </ul>
+
+          <div class="flex flex-wrap gap-1.5 mt-5">
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">ESP32</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">FreeRTOS</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">Modbus RTU</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">RS-485</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">GSM / LoRa OTA</span>
+            <span class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-obsidian-subtle text-slate-700 dark:text-slate-300">REST APIs</span>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-200/80 dark:border-obsidian-border flex items-center justify-between gap-3">
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">Modular RTOS Architecture</span>
+            <button type="button" data-open-modal="u1" class="open-arch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              View Architecture
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education" class="bg-slate-100/60 dark:bg-obsidian-card/40 border-y border-slate-200/80 dark:border-obsidian-border">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-medium">Education</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Academic Background</h2>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div class="rounded-2xl p-6 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-mono text-xs text-sky-600 dark:text-sky-400 font-medium">2025</span>
+              <h3 class="text-lg font-bold mt-0.5">M.Sc. Electronics and Instrumentation</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Madurai Kamaraj University</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-6 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <i data-lucide="atom" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-mono text-xs text-emerald-600 dark:text-emerald-400 font-medium">2023</span>
+              <h3 class="text-lg font-bold mt-0.5">B.Sc. Physics</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Periyar University</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section (Direct Gmail & LinkedIn) -->
+    <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+      <div class="rounded-2xl p-6 sm:p-8 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border">
+        <div class="max-w-2xl mb-6">
+          <span class="font-mono text-xs uppercase tracking-widest text-sky-600 dark:text-sky-400 font-medium">Contact</span>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">Get in Touch</h2>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+            Reach out directly via Gmail or connect with me on LinkedIn.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-obsidian-bg border border-slate-200 dark:border-obsidian-border">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Gmail</div>
+                <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=vyuvabharathi@gmail.com" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold block truncate hover:text-sky-500 transition-colors">vyuvabharathi@gmail.com</a>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=vyuvabharathi@gmail.com" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border hover:border-sky-500/60 transition-colors">Open</a>
+              <button type="button" data-copy="vyuvabharathi@gmail.com" class="copy-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border hover:border-sky-500/60 transition-colors">Copy</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-obsidian-bg border border-slate-200 dark:border-obsidian-border">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                <i data-lucide="linkedin" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">LinkedIn</div>
+                <a href="https://www.linkedin.com/in/yuvabharathi-embedded-engineer/" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold block truncate hover:text-sky-500 transition-colors">yuvabharathi-embedded-engineer</a>
+              </div>
+            </div>
+            <a href="https://www.linkedin.com/in/yuvabharathi-embedded-engineer/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border hover:border-sky-500/60 transition-colors shrink-0">Open</a>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 dark:bg-obsidian-bg border border-slate-200 dark:border-obsidian-border">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <i data-lucide="map-pin" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Location</div>
+                <div class="text-sm font-semibold truncate">Chennai, Tamil Nadu, India</div>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-slate-400 shrink-0">IST</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200/80 dark:border-obsidian-border py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>&copy; 2026 Yuvabharathi V</span>
+      <span class="font-mono">Embedded Firmware · IoT · Electronics</span>
+    </div>
+  </footer>
+
+  <!-- Interactive System Architecture Modal -->
+  <div id="arch-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border shadow-2xl">
+      <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-6 py-4 bg-white/95 dark:bg-obsidian-card/95 backdrop-blur border-b border-slate-200 dark:border-obsidian-border">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-wider text-sky-600 dark:text-sky-400 font-medium">System Architecture</span>
+          <h3 id="modal-title" class="text-lg font-bold">Project Architecture</h3>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close architecture modal" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-obsidian-subtle text-slate-500 dark:text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <script>
+    const SKILLS_DATA = [
+      {
+        category: 'Microcontrollers & RTOS',
+        icon: 'cpu',
+        accent: 'sky',
+        items: ['ESP32', 'ESP32-S3', 'Teensy 4.x', 'FreeRTOS', 'ESP-IDF']
+      },
+      {
+        category: 'Languages & Tools',
+        icon: 'code-2',
+        accent: 'orange',
+        items: ['Embedded C', 'C++', 'VS Code', 'Git', 'GitHub']
+      },
+      {
+        category: 'Protocols & Buses',
+        icon: 'cable',
+        accent: 'sky',
+        items: ['Modbus RTU', 'RS-485', 'UART', 'SPI', 'I2C', 'USB']
+      },
+      {
+        category: 'Wireless & Cloud',
+        icon: 'radio',
+        accent: 'orange',
+        items: ['4G/LTE (SIMCom, Quectel)', 'LoRa', 'Wi-Fi', 'GNSS', 'HTTPS / REST', 'FTP']
+      },
+      {
+        category: 'Firmware Reliability',
+        icon: 'shield-check',
+        accent: 'sky',
+        items: ['RTOS Multitasking', 'Watchdog Recovery', 'OTA Updates', 'Offline Data Buffering', 'Sensor Acquisition']
+      },
+      {
+        category: 'Displays & HMI',
+        icon: 'monitor',
+        accent: 'orange',
+        items: ['Nextion HMI', 'DWIN HMI', 'LCD', '7-Segment Displays']
+      },
+      {
+        category: 'Hardware Bench',
+        icon: 'wrench',
+        accent: 'sky',
+        items: ['SMD Soldering', 'Panel Wiring', 'SPI ADCs', 'SD Card (FAT32)', 'Environmental & Gas Instruments']
+      },
+      {
+        category: 'Additional Exposure',
+        icon: 'layers',
+        accent: 'orange',
+        items: ['KiCad PCB Basics', 'Raspberry Pi 4B']
+      }
+    ];
+
+    const LINKEDIN_EXPERIENCE = [
+      {
+        company: 'Sun Teknolozy',
+        location: 'Chennai, Tamil Nadu, India',
+        totalDuration: 'Dec 2024 – Present',
+        roles: [
+          {
+            title: 'R&D Engineer',
+            type: 'Full-time',
+            period: 'May 2025 – Present',
+            summary: 'Leading embedded firmware development for connected ESP32 gateways and instrumentation systems.',
+            bullets: [
+              { text: 'Design modular ESP32/FreeRTOS firmware separating sensor polling, local SD logging, and cloud communication with watchdog fault recovery.', tag: 'firmware' },
+              { text: 'Build multi-device Modbus RTU master stacks over RS-485 alongside SPI ADC drivers for mixed digital and analog instrumentation.', tag: 'firmware' },
+              { text: 'Integrate SIMCom and Quectel cellular modems, LoRa links, and remote OTA update pipelines for unattended field hardware.', tag: 'connectivity' },
+              { text: 'Develop operator interfaces on Nextion/DWIN HMIs, LCDs, and 7-segment readouts, supporting bench bring-up through SMD soldering and panel wiring.', tag: 'hmi' }
+            ]
+          },
+          {
+            title: 'Developer Trainee (Intern)',
+            type: 'Internship',
+            period: 'Dec 2024 – May 2025',
+            summary: 'Built foundational ESP32 gateway firmware modules and validated communication interfaces.',
+            bullets: [
+              { text: 'Implemented early-stage ESP32 sensor acquisition routines and driver bring-up tests.', tag: 'firmware' },
+              { text: 'Verified bus reliability and data integrity across wired and wireless communication interfaces.', tag: 'connectivity' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const PROJECT_ARCHITECTURES = {
+      aqi: {
+        title: 'Connected Air Quality Monitoring Platform',
+        subtitle: 'ESP32-S3 · Cellular Telemetry · Offline-Safe Field Design',
+        stages: [
+          { step: '01 · Multi-Bus Sensor Layer', detail: 'Coordinates particulate, gas, climate, pressure, and GNSS modules over I2C, UART, SPI, and RS-485 into synchronized periodic snapshots.' },
+          { step: '02 · Resilient Local Storage', detail: 'Writes structured CSV logs to a FAT32 SD card so connectivity dropouts never cause measurement gaps.' },
+          { step: '03 · Automated Cloud Sync', detail: 'Uses a SIMCom 4G/LTE link to stream live updates over HTTPS/FTP and flush buffered offline files once signal returns.' },
+          { step: '04 · Field Diagnostics & Export', detail: 'Hosts a local Wi-Fi AP dashboard for live status, APN configuration, and CSV/ZIP downloads, plus USB pen-drive export for mobile deployments.' }
+        ],
+        tags: ['ESP32-S3', 'SIMCom 4G/LTE', 'Wi-Fi AP', 'I2C / UART / SPI / RS-485', 'GNSS', 'FAT32 SD', 'FTP / HTTPS', 'USB Export']
+      },
+      u1: {
+        title: 'Industrial Multi-Protocol IoT Gateway Firmware',
+        subtitle: 'ESP32 · FreeRTOS · ESP-IDF · Remote OTA',
+        stages: [
+          { step: '01 · Field Bus & Analog Input', detail: 'Polls daisy-chained Modbus RTU instruments over RS-485 while sampling analog channels through external SPI ADCs.' },
+          { step: '02 · Concurrent RTOS Pipeline', detail: 'Separates acquisition, storage, and uplink workloads into independent FreeRTOS tasks supervised by hardware watchdog timers.' },
+          { step: '03 · Telemetry & Remote Updates', detail: 'Handles retry-safe REST API uploads and remote OTA firmware updates over cellular (GSM/LTE) and LoRa links.' },
+          { step: '04 · Local Operator Interface', detail: 'Presents real-time instrument readouts and status on Nextion/DWIN HMI panels, LCDs, and 7-segment displays.' }
+        ],
+        tags: ['ESP32', 'ESP-IDF', 'FreeRTOS', 'Modbus RTU', 'RS-485', 'SPI ADC', 'Watchdog', 'GSM/LoRa OTA', 'REST APIs']
+      }
+    };
+
+    const state = {
+      skillCategory: 'All',
+      skillQuery: '',
+      expFilter: 'all',
+      activeNode: 'mcu'
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-message');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyText(value, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(() => {
+          showToast(label || 'Copied to clipboard');
+        }).catch(() => fallbackCopy(value, label));
+      } else {
+        fallbackCopy(value, label);
+      }
+    }
+
+    function fallbackCopy(value, label) {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || 'Copied to clipboard');
+      } catch (e) {
+        showToast('Unable to copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function initTheme() {
+      let saved = 'dark';
+      try {
+        saved = localStorage.getItem('yv_portfolio_theme_bbg') || 'dark';
+      } catch (e) {}
+      document.documentElement.classList.toggle('dark', saved === 'dark');
+
+      const toggleBtn = document.getElementById('theme-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('yv_portfolio_theme_bbg', isDark ? 'dark' : 'light');
+          } catch (e) {}
+          showToast(isDark ? 'Switched to Dark Black · Blue & Green' : 'Switched to Crisp Porcelain Light');
+        });
+      }
+    }
+
+    function highlightCircuitNode(nodeKey) {
+      state.activeNode = nodeKey;
+      const map = { mcu: 'trace-mcu', bus: 'trace-bus', rf: 'trace-rf', rel: 'trace-rel' };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = key === nodeKey;
+        el.setAttribute('stroke-opacity', active ? '0.95' : '0.28');
+        el.setAttribute('stroke-width', active ? '2.4' : '1.5');
+      });
+      document.querySelectorAll('.circuit-node-btn').forEach(btn => {
+        const key = btn.getAttribute('data-circuit-node');
+        const active = key === nodeKey;
+        const isTeal = key === 'rf' || key === 'rel';
+        if (active) {
+          btn.className = isTeal
+            ? 'circuit-node-btn text-left p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/50 transition-colors'
+            : 'circuit-node-btn text-left p-3 rounded-xl bg-sky-500/10 border border-sky-500/50 transition-colors';
+        } else {
+          btn.className = 'circuit-node-btn text-left p-3 rounded-xl bg-slate-50 dark:bg-obsidian-subtle/70 border border-slate-200/80 dark:border-obsidian-border hover:border-sky-500/50 transition-colors';
+        }
+      });
+    }
+
+    function renderSkillFilters() {
+      const container = document.getElementById('skill-filters');
+      if (!container) return;
+      const categories = ['All', ...SKILLS_DATA.map(s => s.category)];
+      container.innerHTML = categories.map(cat => {
+        const active = state.skillCategory === cat;
+        const cls = active
+          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 border-slate-900 dark:border-white'
+          : 'bg-white dark:bg-obsidian-card text-slate-600 dark:text-slate-300 border-slate-200 dark:border-obsidian-border hover:border-sky-500/50';
+        return `<button type="button" data-skill-cat="${escapeHtml(cat)}" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+
+      container.querySelectorAll('[data-skill-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.skillCategory = btn.getAttribute('data-skill-cat') || 'All';
+          renderSkillFilters();
+          renderSkills();
+        });
+      });
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('skills-grid');
+      const empty = document.getElementById('skills-empty');
+      if (!grid || !empty) return;
+      const q = state.skillQuery.trim().toLowerCase();
+
+      const filtered = SKILLS_DATA.filter(group => {
+        if (state.skillCategory !== 'All' && group.category !== state.skillCategory) return false;
+        if (!q) return true;
+        return group.category.toLowerCase().includes(q) || group.items.some(i => i.toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(group => {
+        const badgeCls = group.accent === 'sky'
+          ? 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/25'
+          : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25';
+
+        const chips = group.items.map(item => {
+          const matched = q && item.toLowerCase().includes(q);
+          const chipCls = matched
+            ? 'bg-sky-500/15 border-sky-500 text-sky-700 dark:text-sky-300 font-semibold'
+            : 'bg-slate-100 dark:bg-obsidian-subtle border-slate-200 dark:border-obsidian-border text-slate-700 dark:text-slate-300';
+          return `<span class="px-2.5 py-1 rounded-md text-xs font-mono border ${chipCls}">${escapeHtml(item)}</span>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl p-5 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border hover:border-sky-500/40 transition-colors">
+            <div class="flex items-center gap-2.5 mb-3.5">
+              <span class="w-8 h-8 rounded-lg border flex items-center justify-center ${badgeCls}">
+                <i data-lucide="${escapeHtml(group.icon)}" class="w-4 h-4"></i>
+              </span>
+              <h3 class="text-sm font-semibold leading-snug">${escapeHtml(group.category)}</h3>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${chips}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderExperience() {
+      const container = document.getElementById('experience-list');
+      if (!container) return;
+
+      container.innerHTML = LINKEDIN_EXPERIENCE.map(org => {
+        const rolesHtml = org.roles.map((role, idx) => {
+          const bullets = role.bullets.filter(b => state.expFilter === 'all' || b.tag === state.expFilter);
+          const bulletHtml = bullets.length
+            ? bullets.map(b => `
+                <li class="flex gap-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="text-sky-500 mt-1 shrink-0">&bull;</span>
+                  <span>${escapeHtml(b.text)}</span>
+                </li>
+              `).join('')
+            : `<li class="text-xs font-mono text-slate-500 dark:text-slate-400">No highlights under this domain filter for this role.</li>`;
+
+          const isLast = idx === org.roles.length - 1;
+          return `
+            <div class="relative pl-7 ${isLast ? '' : 'pb-8'}">
+              ${isLast ? '' : '<span class="absolute left-[7px] top-4 bottom-0 w-px bg-slate-300 dark:bg-obsidian-border"></span>'}
+              <span class="absolute left-0 top-1.5 w-4 h-4 rounded-full border-2 ${idx === 0 ? 'border-sky-500 bg-sky-500/20' : 'border-slate-400 dark:border-slate-600 bg-white dark:bg-obsidian-card'}"></span>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="text-base sm:text-lg font-bold">${escapeHtml(role.title)}</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">${escapeHtml(role.type)}</span>
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${escapeHtml(role.summary)}</p>
+                </div>
+                <span class="font-mono text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-obsidian-subtle px-3 py-1 rounded-lg border border-slate-200 dark:border-obsidian-border self-start sm:self-center shrink-0">${escapeHtml(role.period)}</span>
+              </div>
+              <ul class="mt-3.5 space-y-2">${bulletHtml}</ul>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl p-6 sm:p-7 bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200/80 dark:border-obsidian-border">
+              <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+                  <i data-lucide="briefcase" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-bold">${escapeHtml(org.company)}</h3>
+                  <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${escapeHtml(org.location)} · ${escapeHtml(org.totalDuration)}</div>
+                </div>
+              </div>
+              <a href="https://www.linkedin.com/in/yuvabharathi-embedded-engineer/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-obsidian-subtle border border-slate-200 dark:border-obsidian-border hover:border-sky-500/60 transition-colors self-start sm:self-center">
+                <i data-lucide="linkedin" class="w-3.5 h-3.5 text-sky-500"></i>
+                View on LinkedIn
+              </a>
+            </div>
+            <div>${rolesHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function openProjectModal(key) {
+      const data = PROJECT_ARCHITECTURES[key];
+      const modal = document.getElementById('arch-modal');
+      const title = document.getElementById('modal-title');
+      const body = document.getElementById('modal-body');
+      if (!data || !modal || !title || !body) return;
+
+      title.textContent = data.title;
+      body.innerHTML = `
+        <p class="text-xs font-mono text-sky-600 dark:text-sky-400">${escapeHtml(data.subtitle)}</p>
+        <div class="space-y-3">
+          ${data.stages.map(s => `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-obsidian-bg border border-slate-200 dark:border-obsidian-border">
+              <div class="font-mono text-xs font-semibold text-slate-900 dark:text-white mb-1">${escapeHtml(s.step)}</div>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(s.detail)}</p>
+            </div>
+          `).join('')}
+        </div>
+        <div class="pt-2">
+          <div class="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">KEY TECHNOLOGIES</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${data.tags.map(t => `<span class="px-2.5 py-1 rounded-md text-xs font-mono bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">${escapeHtml(t)}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProjectModal() {
+      const modal = document.getElementById('arch-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      highlightCircuitNode('mcu');
+      renderSkillFilters();
+      renderSkills();
+      renderExperience();
+
+      document.querySelectorAll('.circuit-node-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          highlightCircuitNode(btn.getAttribute('data-circuit-node') || 'mcu');
+        });
+      });
+
+      const skillSearch = document.getElementById('skill-search');
+      if (skillSearch) {
+        skillSearch.addEventListener('input', e => {
+          state.skillQuery = e.target.value;
+          renderSkills();
+        });
+      }
+
+      document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.expFilter = btn.getAttribute('data-exp-filter') || 'all';
+          document.querySelectorAll('.exp-filter-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-950 transition-colors'
+              : 'exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-obsidian-card border border-slate-200 dark:border-obsidian-border text-slate-600 dark:text-slate-300 hover:border-sky-500/50 transition-colors';
+          });
+          renderExperience();
+        });
+      });
+
+      document.querySelectorAll('.open-arch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openProjectModal(btn.getAttribute('data-open-modal'));
+        });
+      });
+
+      const closeModalBtn = document.getElementById('close-modal-btn');
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeProjectModal);
+
+      const modal = document.getElementById('arch-modal');
+      if (modal) {
+        modal.addEventListener('click', e => {
+          if (e.target === modal) closeProjectModal();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeProjectModal();
+      });
+
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', () => {
+          const open = !mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden', open);
+          mobileBtn.setAttribute('aria-expanded', String(!open));
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      const printBtn = document.getElementById('print-btn');
+      if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy') || '';
+          copyText(val, 'Copied: ' + val);
+        });
+      });
+
+      if (window.lucide) window.lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
